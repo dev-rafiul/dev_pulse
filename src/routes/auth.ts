@@ -68,15 +68,16 @@ authRouter.post("/signup", async (req, res) => {
        RETURNING id, name, email, role, created_at`,
       [name, email, passwordHash],
     );
-    const user = result.rows[0];
+    const data = result.rows[0];
 
-    if (!user) {
+    if (!data) {
       throw new Error("Signup insert returned no user");
     }
 
     return res.status(201).json({
       success: true,
-      user,
+      "message": "User registered successfully",
+      user: data,
     });
   } catch (error) {
     if (isUniqueViolation(error)) {
