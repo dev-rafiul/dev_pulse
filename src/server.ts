@@ -1,8 +1,9 @@
 import app from "./app.js";
-import pool from "pg"
+import pool from "pg";
+import config from "./config/database.js";
 
-const PORT = process.env.PORT || 5000;
+const port = config.port;
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
 });
