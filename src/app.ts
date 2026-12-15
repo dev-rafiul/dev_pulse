@@ -1,16 +1,14 @@
 import cors from "cors";
 import express, { type Request, type Response } from "express";
-import { Pool } from "pg";
-import { initDB } from "./db/index.js";
-import config from "./config/database.js";
+import authRouter from "./routes/auth.js";
 
 const app = express();
 
-const pool = new Pool({
-  connectionString: config.connection_string,
-});
 
-initDB();
+
+app.use(cors());
+app.use(express.json());
+app.use("/api/auth", authRouter);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
@@ -19,7 +17,6 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 
-app.use(cors());
-app.use(express.json());
 
 export default app;
+
