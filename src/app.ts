@@ -2,6 +2,7 @@ import cors from "cors";
 import express, { type Request, type Response } from "express";
 import authRouter from "./routes/auth.js";
 import issuesRouter from "./routes/issues.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 
+app.use(errorHandler);
 
 export default app;
 

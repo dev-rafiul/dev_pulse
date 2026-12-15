@@ -3,8 +3,8 @@ import type { NextFunction, Request, Response } from "express";
 
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
-
 import config from "../config/database.js";
+import { sendError } from "../utils/apiResponse.js";
 
 type UserRole = "contributor" | "maintainer";
 
@@ -51,10 +51,7 @@ export function authenticate(
     : authorization?.trim();
 
   if (!token) {
-    res.status(401).json({
-      success: false,
-      message: "Authentication token is required",
-    });
+    sendError(res, 401, "Authentication token is required");
     return;
   }
 
@@ -62,10 +59,7 @@ export function authenticate(
     const payload = jwt.verify(token, config.jwt_secret);
 
     if (!isAuthenticatedUser(payload)) {
-      res.status(401).json({
-        success: false,
-        message: "Invalid authentication token",
-      });
+      sendError(res, 401, "Invalid authentication token");
       return;
     }
 
@@ -78,10 +72,7 @@ export function authenticate(
     next();
   } catch (error) {
     if (error instanceof jwt.JsonWebTokenError) {
-      res.status(401).json({
-        success: false,
-        message: "Invalid or expired authentication token",
-      });
+      sendError(res, 401, "Invalid or expired authentication token");
       return;
     }
 
