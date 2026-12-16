@@ -1,3 +1,4 @@
+
 import type { Request, Response } from "express";
 import { sendError, sendSuccess } from "../../utils/apiResponse.js";
 import { parsePositiveInteger } from "../../utils/validation.js";
@@ -14,31 +15,43 @@ import {
   parseUpdateIssueBody,
 } from "./issues.validation.js";
 
+// Safely parse issue ID from Express route params
+function getIssueId(id: unknown): number | undefined {
+  if (typeof id !== "string") {
+    return undefined;
+  }
+
+  return parsePositiveInteger(id);
+}
+
 export async function listIssues(req: Request, res: Response): Promise<void> {
   const parsedFilters = parseIssueFilters(req.query);
+
   if (!parsedFilters.valid) {
     sendError(res, 400, parsedFilters.message, parsedFilters.errors);
     return;
   }
 
   const data = await listIssueRecords(parsedFilters.value);
-  sendSuccess(res, 200, "Issues retrived successfully", { data });
+  sendSuccess(res, 200, "Issues retrieved successfully", { data });
 }
 
 export async function getIssue(req: Request, res: Response): Promise<void> {
-  const issueId = parsePositiveInteger(req.params.id);
+  const issueId = getIssueId(req.params.id);
+
   if (issueId === undefined) {
     sendError(res, 400, "Issue ID must be a valid positive integer");
     return;
   }
 
   const issue = await getIssueRecord(issueId);
+
   if (!issue) {
     sendError(res, 404, "Issue not found");
     return;
   }
 
-  sendSuccess(res, 200, "Issue retrived successfully", { data: issue });
+  sendSuccess(res, 200, "Issue retrieved successfully", { data: issue });
 }
 
 export async function createIssue(
@@ -51,12 +64,14 @@ export async function createIssue(
   }
 
   const parsedBody = parseCreateIssueBody(req.body);
+
   if (!parsedBody.valid) {
     sendError(res, 400, parsedBody.message, parsedBody.errors);
     return;
   }
 
   const issue = await createIssueRecord(parsedBody.value, req.user.id);
+
   sendSuccess(res, 201, "Issue created successfully", { data: issue });
 }
 
@@ -69,13 +84,15 @@ export async function updateIssue(
     return;
   }
 
-  const issueId = parsePositiveInteger(req.params.id);
+  const issueId = getIssueId(req.params.id);
+
   if (issueId === undefined) {
     sendError(res, 400, "Issue ID must be a valid positive integer");
     return;
   }
 
   const parsedBody = parseUpdateIssueBody(req.body);
+
   if (!parsedBody.valid) {
     sendError(res, 400, parsedBody.message, parsedBody.errors);
     return;
@@ -115,13 +132,15 @@ export async function deleteIssue(
     return;
   }
 
-  const issueId = parsePositiveInteger(req.params.id);
+  const issueId = getIssueId(req.params.id);
+
   if (issueId === undefined) {
     sendError(res, 400, "Issue ID must be a valid positive integer");
     return;
   }
 
   const deleted = await deleteIssueRecord(issueId);
+
   if (!deleted) {
     sendError(res, 404, "Issue not found");
     return;
