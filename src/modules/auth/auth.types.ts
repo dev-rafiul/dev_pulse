@@ -2,6 +2,7 @@ export interface SignupInput {
   name: string;
   email: string;
   password: string;
+  role: "contributor" | "maintainer";
 }
 
 export interface LoginInput {
@@ -15,6 +16,7 @@ export interface RegisteredUser {
   email: string;
   role: "contributor" | "maintainer";
   created_at: Date;
+  updated_at: Date;
 }
 
 export interface LoginUser extends RegisteredUser {

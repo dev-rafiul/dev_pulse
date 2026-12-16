@@ -8,13 +8,22 @@ import type { LoginInput, SignupInput } from "./auth.types.js";
 export function parseSignupBody(
   body: unknown,
 ): ValidationResult<SignupInput> {
+  
+  const role =
+  body.role === undefined ? "contributor" : body.role;
+  
+  if (role !== "contributor" && role !== "maintainer") {
+    errors.role = "Role must be contributor or maintainer";
+  }
+
+  
   if (!isRecord(body)) {
     return {
       valid: false,
       message: "Request body must be a JSON object",
     };
   }
-
+  
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = normalizeEmail(body.email);
   const password = typeof body.password === "string" ? body.password : "";
@@ -44,7 +53,7 @@ export function parseSignupBody(
 
   return {
     valid: true,
-    value: { name, email, password },
+    value: { name, email, password, role },
   };
 }
 

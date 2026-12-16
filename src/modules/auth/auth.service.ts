@@ -11,10 +11,10 @@ export async function registerUser(
   passwordHash: string,
 ): Promise<RegisteredUser> {
   const user = await queryOne<RegisteredUser>(
-    `INSERT INTO users (name, email, password)
-     VALUES ($1, $2, $3)
-     RETURNING id, name, email, role, created_at`,
-    [input.name, input.email, passwordHash],
+    `INSERT INTO users (name, email, password, role)
+     VALUES ($1, $2, $3, $4)
+     RETURNING id, name, email, role, created_at, updated_at`,
+    [input.name, input.email, passwordHash, input.role],
   );
 
   if (!user) {

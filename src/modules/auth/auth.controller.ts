@@ -20,7 +20,9 @@ export async function signup(req: Request, res: Response): Promise<void> {
   try {
     const user = await registerUser(parsedBody.value, passwordHash);
 
-    sendSuccess(res, 201, "User registered successfully", { user });
+    sendSuccess(res, 201, "User registered successfully", {
+  data: user,
+});
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new HttpError(409, "An account with this email already exists");
