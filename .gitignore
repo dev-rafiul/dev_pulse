@@ -1,12 +1,11 @@
 # Environment variables
 .env
-.node_modules
 .env.*
 !.env.example
 
-# Dependecies
+# Dependencies
 node_modules/
 
 # Build files
 dist/
-.vercel
+.vercel/
